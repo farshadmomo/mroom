@@ -1,26 +1,164 @@
 @import "tailwindcss";
 
+/* ── mroom theme ─────────────────────────────────────────────
+   Two moods, one switch. "night" = lamps lit, warm dark room.
+   "day"   = daylight cream, lamps resting.
+   The pull-cord flips html[data-mood].
+──────────────────────────────────────────────────────────── */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --red: #9e1b16;
+  --red-bright: #c1271e;
+  --red-deep: #6b100d;
+  --red-ink: #3a0907;
+
+  --cream: #f5edda;
+  --butter: #e9dfa6;
+  --matcha: #87925f;
+  --sky: #5c8dbe;
+  --amber: #ffc46b;
+  --amber-deep: #ff9633;
+  --ink: #261410;
+
+  /* mood-driven */
+  --bg: #130b08;
+  --bg-soft: #1c110c;
+  --fg: #f3e8d4;
+  --fg-dim: rgba(243, 232, 212, 0.62);
+  --line: rgba(243, 232, 212, 0.16);
+  --panel-red: #7c130f;
+  --glow-o: 1;
+}
+
+html[data-mood="day"] {
+  --bg: #f5edda;
+  --bg-soft: #ece0c3;
+  --fg: #261410;
+  --fg-dim: rgba(38, 20, 16, 0.6);
+  --line: rgba(38, 20, 16, 0.16);
+  --panel-red: #9e1b16;
+  --glow-o: 0;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-bg-soft: var(--bg-soft);
+  --color-fg: var(--fg);
+  --color-fg-dim: var(--fg-dim);
+  --color-line: var(--line);
+  --color-brand: var(--red);
+  --color-brand-bright: var(--red-bright);
+  --color-brand-deep: var(--red-deep);
+  --color-brand-ink: var(--red-ink);
+  --color-panel-red: var(--panel-red);
+  --color-cream: var(--cream);
+  --color-butter: var(--butter);
+  --color-matcha: var(--matcha);
+  --color-sky: var(--sky);
+  --color-amber: var(--amber);
+  --color-amber-deep: var(--amber-deep);
+  --color-ink: var(--ink);
+
+  --font-display: var(--font-caprasimo);
+  --font-body: var(--font-schibsted);
+  --font-fa: var(--font-vazirmatn);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: initial; /* lenis owns scrolling */
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-schibsted), sans-serif;
+  transition: background-color 0.7s ease, color 0.7s ease;
+  overflow-x: clip;
+}
+
+section,
+footer,
+nav {
+  transition: background-color 0.7s ease, color 0.7s ease,
+    border-color 0.7s ease;
+}
+
+::selection {
+  background: var(--red-bright);
+  color: var(--cream);
+}
+
+/* lamp glow layers fade with the mood */
+.glow {
+  opacity: var(--glow-o);
+  transition: opacity 0.9s ease;
+}
+
+/* repeated logo-squiggle wallpaper, like the IG posts */
+.squiggle-bg {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60' viewBox='0 0 120 60'%3E%3Cpath d='M6 38c0-14 7-18 11-12 3 5 4 12 4 12s1-14 8-16 9 6 9 6 0-12 8-12 9 8 9 8 1-10 8-10 9 7 9 7 2-9 9-9 9 9 9 9' fill='none' stroke='rgba(0,0,0,0.16)' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-size: 120px 60px;
+}
+
+/* film grain */
+.grain::after {
+  content: "";
+  position: fixed;
+  inset: -50%;
+  z-index: 80;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* marquee */
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee-track {
+  animation: marquee 28s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+  }
+}
+
+/* big outline display type */
+.text-outline {
+  -webkit-text-stroke: 2px var(--fg);
+  color: transparent;
+}
+@media (max-width: 768px) {
+  .text-outline {
+    -webkit-text-stroke: 1.2px var(--fg);
+  }
+}
+
+/* customizer swatch */
+.swatch {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.25s ease;
+}
+.swatch:hover {
+  transform: scale(1.12);
+}
+.swatch[aria-pressed="true"] {
+  transform: scale(1.18);
+  box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px currentColor;
+}
+
+/* lamp SVG part color transitions */
+.lamp-part {
+  transition: fill 0.5s ease, stroke 0.5s ease, fill-opacity 0.5s ease,
+    opacity 0.5s ease;
+}
+
+button {
+  cursor: pointer;
 }
